@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESCON · Painel Institucional de Ações Educacionais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy-950:#051224;
+    --navy-900:#0B2545;
+    --blue-800:#003060;
+    --blue-600:#00608F;
+    --blue-400:#2C6BD1;
+    --purple-700:#2B0F6D;
+    --purple-500:#442791;
+    --purple-300:#805FCE;
+    --orange-600:#E26203;
+    --orange-500:#EE7917;
+    --amber-400:#FFC043;
+    --surface:#F5F8FC;
+    --card:#FFFFFF;
+    --ink-900:#0F1B33;
+    --ink-600:#465370;
+    --ink-400:#8494AD;
+    --line: rgba(11,37,69,.08);
+    --shadow-sm: 0 1px 2px rgba(9,26,53,.05);
+    --shadow-md: 0 10px 30px -12px rgba(9,26,53,.16);
+    --radius: 18px;
+    --grad-signal: linear-gradient(90deg, var(--blue-400) 0%, var(--purple-500) 55%, var(--orange-500) 100%);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--surface);
+    color:var(--ink-900);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Sora',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- HEADER ---------- */
+  header.topbar{
+    position:sticky; top:0; z-index:50;
+    background:radial-gradient(1200px 260px at 15% -40%, rgba(44,107,209,.35), transparent 60%),
+               linear-gradient(120deg, var(--navy-950), var(--navy-900) 55%, var(--blue-800));
+    color:#fff;
+    padding:18px 32px 16px;
+  }
+  header.topbar::after{
+    content:"";
+    display:block;
+    height:3px;
+    margin-top:16px;
+    background:var(--grad-signal);
+    border-radius:2px;
+  }
+  .topbar-row{
+    display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:14px;}
+  .brand svg{flex-shrink:0;}
+  .brand-text .eyebrow{
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.6); font-weight:600;
+  }
+  .brand-text h1{
+    margin:2px 0 0; font-size:20px; font-weight:700; letter-spacing:-.01em; color:#fff;
+  }
+  .brand-text .sub{font-size:12.5px; color:rgba(255,255,255,.55); margin-top:2px;}
+
+  .controls{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .field{
+    display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.14);
+    padding:8px 12px; border-radius:12px;
+    font-size:13px; color:#fff;
+  }
+  .field label{color:rgba(255,255,255,.55); font-size:11.5px; text-transform:uppercase; letter-spacing:.06em;}
+  .field select{
+    background:transparent; border:none; color:#fff; font-family:'Inter',sans-serif;
+    font-size:13.5px; font-weight:600; outline:none; cursor:pointer;
+  }
+  .field select option{color:#0F1B33;}
+
+  .chip-group{display:flex; gap:6px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); padding:4px; border-radius:12px;}
+  .chip{
+    border:none; background:transparent; color:rgba(255,255,255,.7);
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:600;
+    padding:7px 13px; border-radius:9px; cursor:pointer; transition:.18s ease;
+  }
+  .chip.active{background:#fff; color:var(--navy-900); box-shadow:var(--shadow-sm);}
+  .chip:not(.active):hover{color:#fff; background:rgba(255,255,255,.12);}
+
+  .btn{
+    display:inline-flex; align-items:center; gap:7px;
+    border-radius:12px; padding:9px 16px; font-size:13.5px; font-weight:600;
+    cursor:pointer; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#fff;
+    transition:.18s ease; font-family:'Inter',sans-serif;
+  }
+  .btn:hover{background:rgba(255,255,255,.14); transform:translateY(-1px);}
+  .btn.primary{background:var(--orange-500); border-color:var(--orange-500); color:#fff;}
+  .btn.primary:hover{background:var(--orange-600);}
+  .btn svg{width:15px;height:15px;}
+  .btn.spin svg{animation:spin .8s linear;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .period-note{
+    max-width:1400px; margin:14px auto 0; padding:0 32px; display:flex; justify-content:space-between; align-items:center;
+    font-size:12px; color:rgba(255,255,255,.5);
+  }
+
+  /* ---------- LAYOUT ---------- */
+  main{max-width:1400px; margin:0 auto; padding:28px 32px 60px;}
+
+  .kpi-band{
+    display:grid; grid-template-columns:repeat(6,1fr);
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow-md);
+    margin-bottom:26px; overflow:hidden;
+  }
+  .kpi{
+    padding:22px 20px; position:relative;
+    animation:rise .5s ease both;
+  }
+  .kpi:not(:last-child)::after{
+    content:""; position:absolute; right:0; top:18%; bottom:18%; width:1px; background:var(--line);
+  }
+  .kpi .icon{color:var(--blue-400); margin-bottom:10px;}
+  .kpi .icon svg{width:18px; height:18px;}
+  .kpi .label{font-size:11.5px; color:var(--ink-400); text-transform:uppercase; letter-spacing:.06em; font-weight:600; margin-bottom:6px;}
+  .kpi .value{font-family:'JetBrains Mono',monospace; font-size:25px; font-weight:700; color:var(--navy-900); letter-spacing:-.01em;}
+  .kpi .value small{font-size:13px; font-weight:600; color:var(--ink-400); margin-left:2px;}
+  .kpi .delta{font-size:11.5px; margin-top:6px; color:var(--ink-400); font-weight:500;}
+  .kpi .delta.split{display:flex; align-items:center; gap:6px; margin-top:8px;}
+  .split-bar{flex:1; height:6px; border-radius:4px; background:var(--purple-300); overflow:hidden;}
+  .split-bar span{display:block; height:100%; background:var(--blue-400);}
+
+  .grid2{display:grid; grid-template-columns:2fr 1fr; gap:22px; align-items:start;}
+
+  .card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow-md);
+    padding:22px 24px 24px; margin-bottom:22px;
+    animation:rise .5s ease both;
+  }
+  .card-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:6px;}
+  .card-head h3{margin:0; font-size:15.5px; font-weight:700; color:var(--navy-900); letter-spacing:-.01em;}
+  .card-head .desc{font-size:12px; color:var(--ink-400); margin-top:3px;}
+  .mini-toggle{display:flex; gap:4px; background:var(--surface); border-radius:9px; padding:3px;}
+  .mini-toggle button{
+    border:none; background:transparent; font-size:11.5px; font-weight:600; color:var(--ink-600);
+    padding:5px 10px; border-radius:7px; cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .mini-toggle button.active{background:var(--navy-900); color:#fff;}
+
+  .chart-wrap{position:relative; margin-top:14px;}
+  .legend-row{display:flex; gap:18px; margin-top:14px; flex-wrap:wrap;}
+  .legend-item{display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--ink-600); font-weight:500;}
+  .dot{width:9px; height:9px; border-radius:3px; display:inline-block;}
+
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+
+  .status-bar{height:14px; border-radius:8px; overflow:hidden; display:flex; margin:16px 0 12px; background:var(--surface);}
+  .status-bar div{height:100%;}
+  .status-legend{display:flex; flex-direction:column; gap:9px;}
+  .status-legend .row{display:flex; align-items:center; justify-content:space-between; font-size:12.8px;}
+  .status-legend .row .l{display:flex; align-items:center; gap:8px; color:var(--ink-600); font-weight:500;}
+  .status-legend .row .v{font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--navy-900);}
+
+  .hbar-row{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+  .hbar-label{width:190px; font-size:12.5px; color:var(--ink-600); font-weight:500; flex-shrink:0;}
+  .hbar-track{flex:1; height:9px; border-radius:6px; background:var(--surface); overflow:hidden;}
+  .hbar-track div{height:100%; border-radius:6px;}
+  .hbar-val{width:38px; text-align:right; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; color:var(--navy-900);}
+
+  .indicator-list{display:flex; flex-direction:column;}
+  .indicator{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 0; border-bottom:1px solid var(--line);
+  }
+  .indicator:last-child{border-bottom:none; padding-bottom:0;}
+  .indicator .name{font-size:12.8px; color:var(--ink-600); font-weight:500;}
+  .indicator .num{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14.5px; color:var(--navy-900);}
+  .indicator .num.hot{color:var(--orange-600);}
+
+  .foot-card{
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    padding:16px 22px; border-radius:14px; background:linear-gradient(120deg, var(--navy-900), var(--blue-800));
+    color:rgba(255,255,255,.85); font-size:12px; margin-top:8px;
+  }
+  .foot-card b{color:#fff;}
+
+  @keyframes rise{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+  @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important;} }
+
+  .toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--navy-900); color:#fff; padding:12px 20px; border-radius:12px; font-size:13px; font-weight:500;
+    box-shadow:var(--shadow-md); opacity:0; pointer-events:none; transition:.25s ease; z-index:100;
+    display:flex; align-items:center; gap:10px;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .toast .dot2{width:8px;height:8px;border-radius:50%;background:#5CE0A0;}
+
+  @media (max-width:1100px){
+    .kpi-band{grid-template-columns:repeat(3,1fr);}
+    .kpi:nth-child(3)::after{display:none;}
+    .grid2{grid-template-columns:1fr;}
+    .row2{grid-template-columns:1fr;}
+  }
+  @media (max-width:640px){
+    .kpi-band{grid-template-columns:repeat(2,1fr);}
+    header.topbar{padding:16px 18px 14px;}
+    main{padding:20px 16px 40px;}
+    .controls{width:100%;}
+  }
+
+  @media print{
+    header.topbar .controls, .toast{display:none !important;}
+    body{background:#fff;}
+    .card, .kpi-band{box-shadow:none; border:1px solid #ddd;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+        <polygon points="21,2 38,11.5 38,30.5 21,40 4,30.5 4,11.5" fill="none" stroke="#fff" stroke-width="1.6" opacity=".85"/>
+        <polygon points="21,10 31,15.5 31,26.5 21,32 11,26.5 11,15.5" fill="url(#g1)"/>
+        <defs>
+          <linearGradient id="g1" x1="11" y1="10" x2="31" y2="32" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#2C6BD1"/><stop offset=".55" stop-color="#805FCE"/><stop offset="1" stop-color="#EE7917"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="brand-text">
+        <div class="eyebrow">TCDF · Escola de Contas do Distrito Federal</div>
+        <h1>Painel Institucional de Ações Educacionais</h1>
+        <div class="sub">Consolidação InCompany &amp; Externas — considera apenas ações com status <b>Realizada</b></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="field">
+        <label>Período</label>
+        <select id="yearFilter"></select>
+      </div>
+      <div class="chip-group" id="typeChips">
+        <button class="chip active" data-type="geral">Consolidado</button>
+        <button class="chip" data-type="ic">InCompany</button>
+        <button class="chip" data-type="ext">Externas</button>
+      </div>
+      <button class="btn" id="btnRefresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v6h-6"/></svg>
+        Atualizar
+      </button>
+      <button class="btn primary" id="btnExport">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v13"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Exportar
+      </button>
+    </div>
+  </div>
+</header>
+<div class="period-note">
+  <span>Base histórica: jan/2014 – jul/2026 · Filtro fixo: <b>Status = Realizada</b> · <span id="periodLabel">Todos os anos</span></span>
+  <span>Fonte: modelo semântico Power BI — Relatório ESCON v2 · extraído em 24/07/2026</span>
+</div>
+
+<main>
+
+  <section class="kpi-band" id="kpiBand"></section>
+
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Evolução Mensal</h3>
+            <div class="desc">Jan/2024 – Jul/2026 · ações e eventos realizados</div>
+          </div>
+          <div class="mini-toggle" id="metricToggle">
+            <button class="active" data-metric="acoes">Ações</button>
+            <button data-metric="part">Participantes</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartMonthly" height="90"></canvas></div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="dot" style="background:var(--blue-400)"></span>InCompany</span>
+          <span class="legend-item"><span class="dot" style="background:var(--purple-300)"></span>Externas</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Comparativo Anual</h3>
+            <div class="desc">Ações realizadas por ano, 2014–2026 · o ano selecionado é destacado</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartYearly" height="80"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Investimento Anual</h3>
+            <div class="desc">Recursos aplicados, por ano · InCompany x Externas</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartInvest" height="80"></canvas></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="cardLocal">
+        <div class="card-head"><div><h3>Localização — Externas</h3><div class="desc">Brasília x demais localidades</div></div></div>
+        <div class="chart-wrap" style="max-width:210px;margin:8px auto 0;"><canvas id="chartLocal" height="210"></canvas></div>
+        <div class="legend-row" style="justify-content:center;">
+          <span class="legend-item"><span class="dot" style="background:var(--blue-400)"></span>Brasília</span>
+          <span class="legend-item"><span class="dot" style="background:var(--purple-300)"></span>Fora de Brasília</span>
+          <span class="legend-item"><span class="dot" style="background:var(--ink-400)"></span>Não informado</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><h3>Indicadores Complementares</h3></div></div>
+        <div class="indicator-list" id="indicatorList"></div>
+      </div>
+
+      <div class="foot-card">
+        <span>Painel considera exclusivamente ações e eventos com status <b>Realizada</b>. Registros em andamento, a realizar, cancelados ou adiados não entram nos totais.</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"><span class="dot2"></span><span id="toastText">Painel atualizado</span></div>
+
+<script>
+/* =================== DADOS (extraídos do modelo semântico) =================== */
+/* Filtro fixo aplicado: apenas ações/eventos com status "Realizado" (InCompany) e "Realizado" (Externas) */
+const YEARLY = [
+ {ano:2014, icA:9,  extA:0,  icP:265,  extP:0,   icI:203699.24, extI:0},
+ {ano:2015, icA:22, extA:0,  icP:845,  extP:0,   icI:191203.54, extI:0},
+ {ano:2016, icA:30, extA:76, icP:1356, extP:175, icI:309896.84, extI:115820.90},
+ {ano:2017, icA:32, extA:82, icP:1264, extP:168, icI:386589.28, extI:155545.41},
+ {ano:2018, icA:21, extA:78, icP:1221, extP:192, icI:244255.21, extI:160448.20},
+ {ano:2019, icA:40, extA:83, icP:1264, extP:158, icI:211116.20, extI:186202.50},
+ {ano:2020, icA:21, extA:9,  icP:855,  extP:12,  icI:61049.52,  extI:13297.00},
+ {ano:2021, icA:55, extA:10, icP:3654, extP:41,  icI:287876.36, extI:36467.00},
+ {ano:2022, icA:63, extA:45, icP:2824, extP:105, icI:354335.94, extI:61675.22},
+ {ano:2023, icA:109,extA:73, icP:4872, extP:215, icI:842572.19, extI:291341.66},
+ {ano:2024, icA:133,extA:90, icP:5367, extP:357, icI:1136335.02,extI:552279.60},
+ {ano:2025, icA:119,extA:83, icP:6029, extP:337, icI:796345.32, extI:604796.20},
+ {ano:2026, icA:36, extA:39, icP:1776, extP:138, icI:305734.34, extI:235345.00},
+];
+
+const MONTHLY = [
+ {y:2024,m:'jan',icA:0, extA:1, icP:0,  extP:5},
+ {y:2024,m:'fev',icA:2, extA:4, icP:50, extP:11},
+ {y:2024,m:'mar',icA:9, extA:9, icP:328,extP:20},
+ {y:2024,m:'abr',icA:10,extA:3, icP:377,extP:7},
+ {y:2024,m:'mai',icA:18,extA:11,icP:772,extP:35},
+ {y:2024,m:'jun',icA:14,extA:9, icP:503,extP:51},
+ {y:2024,m:'jul',icA:11,extA:5, icP:574,extP:17},
+ {y:2024,m:'ago',icA:12,extA:15,icP:692,extP:48},
+ {y:2024,m:'set',icA:12,extA:12,icP:268,extP:34},
+ {y:2024,m:'out',icA:22,extA:14,icP:980,extP:60},
+ {y:2024,m:'nov',icA:17,extA:4, icP:539,extP:62},
+ {y:2024,m:'dez',icA:6, extA:3, icP:284,extP:7},
+ {y:2025,m:'jan',icA:1, extA:1, icP:21, extP:10},
+ {y:2025,m:'fev',icA:12,extA:1, icP:352,extP:2},
+ {y:2025,m:'mar',icA:10,extA:3, icP:406,extP:14},
+ {y:2025,m:'abr',icA:14,extA:5, icP:1081,extP:8},
+ {y:2025,m:'mai',icA:9, extA:8, icP:409,extP:74},
+ {y:2025,m:'jun',icA:13,extA:10,icP:311,extP:34},
+ {y:2025,m:'jul',icA:7, extA:4, icP:209,extP:10},
+ {y:2025,m:'ago',icA:17,extA:16,icP:1402,extP:55},
+ {y:2025,m:'set',icA:11,extA:13,icP:746,extP:49},
+ {y:2025,m:'out',icA:11,extA:11,icP:517,extP:37},
+ {y:2025,m:'nov',icA:11,extA:7, icP:535,extP:11},
+ {y:2025,m:'dez',icA:3, extA:4, icP:40, extP:33},
+ {y:2026,m:'jan',icA:3, extA:1, icP:103,extP:4},
+ {y:2026,m:'fev',icA:2, extA:1, icP:62, extP:1},
+ {y:2026,m:'mar',icA:7, extA:9, icP:431,extP:34},
+ {y:2026,m:'abr',icA:7, extA:12,icP:217,extP:29},
+ {y:2026,m:'mai',icA:7, extA:9, icP:328,extP:47},
+ {y:2026,m:'jun',icA:7, extA:7, icP:361,extP:23},
+ {y:2026,m:'jul',icA:3, extA:0, icP:274,extP:0},
+];
+
+const LOCAL_BY_YEAR = {
+ 2016:{Brasília:33,'Fora de Brasília':35,'Não Informado':8},
+ 2017:{Brasília:24,'Fora de Brasília':51,'Não Informado':7},
+ 2018:{Brasília:23,'Fora de Brasília':55},
+ 2019:{Brasília:26,'Fora de Brasília':57},
+ 2020:{Brasília:2,'Fora de Brasília':7},
+ 2021:{Brasília:1,'Fora de Brasília':9},
+ 2022:{Brasília:8,'Fora de Brasília':37},
+ 2023:{Brasília:14,'Fora de Brasília':59},
+ 2024:{Brasília:16,'Fora de Brasília':74},
+ 2025:{Brasília:19,'Fora de Brasília':64},
+ 2026:{Brasília:6, 'Fora de Brasília':33},
+};
+const COMPLEMENT = {
+ tempestExt: 0.5342,
+ custoParticipanteIC: 168.7455, custoParticipanteExt: 1271.4535,
+ cargaIC: 8365, cargaExt: 14884.25
+};
+
+const fmtInt = n => Math.round(n).toLocaleString('pt-BR');
+const fmtMoney = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const fmtPct = n => (n*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+
+/* =================== ICONS =================== */
+const ICONS = {
+  actions:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 1.9-2.5 3.5M12 16.5v.01"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+  split:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>',
+  coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>',
+};
+
+/* =================== ESTADO =================== */
+let state = { year:'todos', type:'geral', metric:'acoes' };
+let charts = {};
+
+/* =================== POPULA FILTRO DE ANO =================== */
+const yearSel = document.getElementById('yearFilter');
+yearSel.innerHTML = '<option value="todos">Todos os anos</option>' +
+  YEARLY.slice().reverse().map(y=>`<option value="${y.ano}">${y.ano}</option>`).join('');
+yearSel.addEventListener('change', e=>{ state.year=e.target.value; render(); });
+
+document.querySelectorAll('#typeChips .chip').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#typeChips .chip').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); state.type=btn.dataset.type; render();
+  });
+});
+document.querySelectorAll('#metricToggle button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#metricToggle button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); state.metric=btn.dataset.metric; renderMonthly();
+  });
+});
+
+document.getElementById('btnRefresh').addEventListener('click', function(){
+  this.classList.add('spin');
+  setTimeout(()=>{ this.classList.remove('spin'); showToast('Painel atualizado com os dados mais recentes do modelo'); render(); }, 650);
+});
+document.getElementById('btnExport').addEventListener('click', ()=>{ window.print(); });
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* =================== KPI BAND =================== */
+function computeTotals(){
+  const rows = state.year==='todos' ? YEARLY : YEARLY.filter(y=>String(y.ano)===String(state.year));
+  return rows.reduce((a,r)=>({
+    icA:a.icA+r.icA, extA:a.extA+r.extA, icP:a.icP+r.icP, extP:a.extP+r.extP, icI:a.icI+r.icI, extI:a.extI+r.extI
+  }), {icA:0,extA:0,icP:0,extP:0,icI:0,extI:0});
+}
+
+function renderKPI(){
+  const t = computeTotals();
+  const totalA = t.icA+t.extA, totalP = t.icP+t.extP, totalI = t.icI+t.extI;
+  const custoMedio = totalP>0 ? totalI/totalP : 0;
+  const pctIC = totalA>0 ? t.icA/totalA : 0;
+
+  let cards = [];
+  if(state.type!=='ext') {
+    // shows general + IC-oriented cards depending on type, always keep 6 slots
+  }
+
+  if(state.type==='geral'){
+    cards = [
+      {icon:ICONS.actions,label:'Total de Ações',value:fmtInt(totalA)},
+      {icon:ICONS.users,label:'Total de Participantes',value:fmtInt(totalP)},
+      {icon:ICONS.money,label:'Investimento Total',value:fmtMoney(totalI)},
+      {icon:ICONS.coin,label:'Custo Médio / Participante',value:fmtMoney(custoMedio)},
+      {icon:ICONS.split,label:'InCompany x Externas',split:true,pctIC:pctIC},
+      {icon:ICONS.clock,label:'Ações Externas',value:fmtInt(t.extA)},
+    ];
+  } else if(state.type==='ic'){
+    cards = [
+      {icon:ICONS.actions,label:'Ações InCompany Realizadas',value:fmtInt(t.icA)},
+      {icon:ICONS.users,label:'Participantes IC',value:fmtInt(t.icP)},
+      {icon:ICONS.money,label:'Investimento IC',value:fmtMoney(t.icI)},
+      {icon:ICONS.coin,label:'Custo Médio / Participante',value:fmtMoney(t.icP>0? t.icI/t.icP:0)},
+      {icon:ICONS.clock,label:'Carga Horária Total',value:fmtInt(COMPLEMENT.cargaIC)+'h'},
+      {icon:ICONS.split,label:'Ações Externas',value:fmtInt(t.extA)},
+    ];
+  } else {
+    cards = [
+      {icon:ICONS.actions,label:'Ações Externas Realizadas',value:fmtInt(t.extA)},
+      {icon:ICONS.users,label:'Participantes Ext',value:fmtInt(t.extP)},
+      {icon:ICONS.money,label:'Investimento Externas',value:fmtMoney(t.extI)},
+      {icon:ICONS.coin,label:'Custo Médio / Participante',value:fmtMoney(t.extP>0? t.extI/t.extP:0)},
+      {icon:ICONS.clock,label:'% Tempestividade',value:fmtPct(COMPLEMENT.tempestExt)},
+      {icon:ICONS.split,label:'Carga Horária Total',value:fmtInt(COMPLEMENT.cargaExt)+'h'},
+    ];
+  }
+
+  const band = document.getElementById('kpiBand');
+  band.innerHTML = cards.map((c,i)=>`
+    <div class="kpi" style="animation-delay:${i*0.05}s">
+      <div class="icon">${c.icon}</div>
+      <div class="label">${c.label}</div>
+      ${c.split
+        ? `<div class="value">${fmtPct(c.pctIC)}<small> IC</small></div>
+           <div class="delta split"><div class="split-bar"><span style="width:${(c.pctIC*100).toFixed(1)}%"></span></div></div>`
+        : `<div class="value">${c.value}</div>`}
+    </div>
+  `).join('');
+}
+
+/* =================== CHART: EVOLUÇÃO MENSAL =================== */
+function renderMonthly(){
+  const labels = MONTHLY.map(m=>m.m+'/'+String(m.y).slice(2));
+  const icSeries = MONTHLY.map(m=> state.metric==='acoes'? m.icA : m.icP);
+  const extSeries = MONTHLY.map(m=> state.metric==='acoes'? m.extA : m.extP);
+
+  const datasets = [];
+  if(state.type!=='ext') datasets.push({label:'InCompany', data:icSeries, borderColor:'#2C6BD1', backgroundColor:'rgba(44,107,209,.12)', tension:.35, fill:true, pointRadius:0, borderWidth:2.4});
+  if(state.type!=='ic') datasets.push({label:'Externas', data:extSeries, borderColor:'#805FCE', backgroundColor:'rgba(128,95,206,.10)', tension:.35, fill:true, pointRadius:0, borderWidth:2.4});
+
+  if(charts.monthly) charts.monthly.destroy();
+  charts.monthly = new Chart(document.getElementById('chartMonthly'), {
+    type:'line',
+    data:{labels, datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index', intersect:false},
+      plugins:{legend:{display:false}, tooltip:{backgroundColor:'#0B2545', padding:10, cornerRadius:8}},
+      scales:{
+        x:{grid:{display:false}, ticks:{color:'#8494AD', font:{size:10.5}, maxRotation:0, autoSkip:true, maxTicksLimit:14}},
+        y:{grid:{color:'rgba(11,37,69,.06)'}, ticks:{color:'#8494AD', font:{size:10.5}}}
+      }
+    }
+  });
+}
+
+/* =================== CHART: COMPARATIVO ANUAL =================== */
+function renderYearly(){
+  const labels = YEARLY.map(y=>y.ano);
+  const selYear = state.year;
+  const mkColors = (base, dim) => YEARLY.map(y => (selYear==='todos' || String(y.ano)===String(selYear)) ? base : dim);
+
+  const datasets = [];
+  if(state.type!=='ext') datasets.push({label:'InCompany', data:YEARLY.map(y=>y.icA), backgroundColor:mkColors('#2C6BD1','rgba(44,107,209,.25)'), borderRadius:5, maxBarThickness:22});
+  if(state.type!=='ic') datasets.push({label:'Externas', data:YEARLY.map(y=>y.extA), backgroundColor:mkColors('#805FCE','rgba(128,95,206,.22)'), borderRadius:5, maxBarThickness:22});
+
+  if(charts.yearly) charts.yearly.destroy();
+  charts.yearly = new Chart(document.getElementById('chartYearly'), {
+    type:'bar',
+    data:{labels, datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{backgroundColor:'#0B2545', padding:10, cornerRadius:8}},
+      scales:{
+        x:{grid:{display:false}, ticks:{color:'#8494AD', font:{size:11}}},
+        y:{grid:{color:'rgba(11,37,69,.06)'}, ticks:{color:'#8494AD', font:{size:10.5}}}
+      }
+    }
+  });
+}
+
+/* =================== CHART: INVESTIMENTO ANUAL =================== */
+function renderInvestment(){
+  const labels = YEARLY.map(y=>y.ano);
+  const selYear = state.year;
+  const mkColors = (base, dim) => YEARLY.map(y => (selYear==='todos' || String(y.ano)===String(selYear)) ? base : dim);
+
+  const datasets = [];
+  if(state.type!=='ext') datasets.push({label:'InCompany', data:YEARLY.map(y=>Math.round(y.icI)), backgroundColor:mkColors('#2C6BD1','rgba(44,107,209,.25)'), borderRadius:5, maxBarThickness:22});
+  if(state.type!=='ic') datasets.push({label:'Externas', data:YEARLY.map(y=>Math.round(y.extI)), backgroundColor:mkColors('#805FCE','rgba(128,95,206,.22)'), borderRadius:5, maxBarThickness:22});
+
+  if(charts.invest) charts.invest.destroy();
+  charts.invest = new Chart(document.getElementById('chartInvest'), {
+    type:'bar',
+    data:{labels, datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{backgroundColor:'#0B2545', padding:10, cornerRadius:8,
+        callbacks:{label: ctx => ctx.dataset.label+': '+fmtMoney(ctx.parsed.y)}}},
+      scales:{
+        x:{grid:{display:false}, ticks:{color:'#8494AD', font:{size:11}}},
+        y:{grid:{color:'rgba(11,37,69,.06)'}, ticks:{color:'#8494AD', font:{size:10.5}, callback:v=>'R$ '+(v/1000)+'k'}}
+      }
+    }
+  });
+}
+
+/* =================== LOCALIZAÇÃO EXTERNAS =================== */
+function renderLocal(){
+  const card = document.getElementById('cardLocal');
+  card.style.display = state.type==='ic' ? 'none' : 'block';
+
+  let agg;
+  if(state.year==='todos'){
+    agg = {};
+    Object.values(LOCAL_BY_YEAR).forEach(o=>Object.entries(o).forEach(([k,v])=>agg[k]=(agg[k]||0)+v));
+  } else {
+    agg = LOCAL_BY_YEAR[state.year] || {'Sem registro':1};
+  }
+  const order = ['Brasília','Fora de Brasília','Não Informado'];
+  const labels = order.filter(k=>agg[k]!==undefined);
+  const data = labels.map(k=>agg[k]);
+  const colorMap = {'Brasília':'#2C6BD1','Fora de Brasília':'#805FCE','Não Informado':'#C7D0DE'};
+
+  if(charts.local) charts.local.destroy();
+  charts.local = new Chart(document.getElementById('chartLocal'), {
+    type:'doughnut',
+    data:{labels, datasets:[{data, backgroundColor:labels.map(l=>colorMap[l]), borderWidth:0}]},
+    options:{
+      cutout:'68%',
+      plugins:{legend:{display:false}, tooltip:{backgroundColor:'#0B2545', padding:10, cornerRadius:8}}
+    }
+  });
+}
+
+/* =================== INDICADORES COMPLEMENTARES =================== */
+function renderIndicators(){
+  const t = computeTotals();
+  const list = document.getElementById('indicatorList');
+  const items = [];
+  if(state.type!=='ext'){
+    items.push(['Custo médio / participante (IC)', fmtMoney(COMPLEMENT.custoParticipanteIC), false]);
+    items.push(['Carga horária total (IC)', fmtInt(COMPLEMENT.cargaIC)+'h', false]);
+  }
+  if(state.type!=='ic'){
+    items.push(['% Tempestividade (Externas)', fmtPct(COMPLEMENT.tempestExt), true]);
+    items.push(['Custo médio / participante (Ext)', fmtMoney(COMPLEMENT.custoParticipanteExt), false]);
+    items.push(['Carga horária total (Ext)', fmtInt(COMPLEMENT.cargaExt)+'h', false]);
+  }
+  if(state.type==='geral'){
+    items.push(['Ações fora de Brasília (histórico)', '481 de 668 realizadas', false]);
+  }
+  list.innerHTML = items.map(([name,val,hot])=>`
+    <div class="indicator"><span class="name">${name}</span><span class="num ${hot?'hot':''}">${val}</span></div>
+  `).join('');
+}
+
+/* =================== LABEL DE PERÍODO =================== */
+function renderPeriodLabel(){
+  const tipo = {geral:'Consolidado', ic:'InCompany', ext:'Externas'}[state.type];
+  const periodo = state.year==='todos' ? 'Todos os anos' : `Ano de ${state.year}`;
+  document.getElementById('periodLabel').textContent = `${periodo} · ${tipo}`;
+}
+
+/* =================== RENDER GERAL =================== */
+function render(){
+  renderKPI();
+  renderMonthly();
+  renderYearly();
+  renderInvestment();
+  renderLocal();
+  renderIndicators();
+  renderPeriodLabel();
+}
+render();
+</script>
+</body>
+</html>
